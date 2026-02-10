@@ -2,7 +2,7 @@
 
 import { type Address, isAddress } from 'viem';
 
-import { type Loan, LoansResponseSchema } from '@/lib/types';
+import { type Loan, LoansResponseSchema } from '@/loan-router/types';
 
 export async function fetchLoans(address: Address): Promise<Loan[]> {
   if (!isAddress(address)) throw new Error('Invalid address');

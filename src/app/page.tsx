@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { useLoans } from '@/hooks/use-loans';
-import { type Loan } from '@/lib/types';
+import { type Loan } from '@/loan-router/types';
 import { LoansTable } from '@/components/loans-table';
 import { PaymentSchedule } from '@/components/payment-schedule';
 import { useWeb3 } from '@/components/web3-provider';

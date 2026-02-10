@@ -4,13 +4,13 @@ import { format, fromUnixTime } from 'date-fns';
 import { useState } from 'react';
 import { useBlock, usePublicClient, useReadContract, useSwitchChain } from 'wagmi';
 
-import { calcPaymentSchedule } from '@/lib/calc-payment-schedule';
 import { useWeb3 } from '@/components/web3-provider';
 import { getChainById } from '@/lib/chains';
 import { formatTokenAmount } from '@/lib/format';
-import { LOAN_ADDRESSES, loanToAbiTerms } from '@/lib/loan-config';
-import { ERC20_ABI, LOAN_ROUTER_ABI } from '@/lib/loan-router-abi';
-import { type Loan } from '@/lib/types';
+import { ERC20_ABI, LOAN_ROUTER_ABI } from '@/loan-router/abi';
+import { LOAN_ADDRESSES } from '@/loan-router/addresses';
+import { calcPaymentSchedule } from '@/loan-router/payment-schedule';
+import { type Loan, loanToAbiTerms } from '@/loan-router/types';
 
 type RepayStep = 'idle' | 'approving' | 'repaying' | 'done';
 

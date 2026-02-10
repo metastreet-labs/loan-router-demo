@@ -1,6 +1,6 @@
 'use client';
 
-import { type Loan, LoanStatus } from '@/lib/types';
+import { type Loan, LoanStatus } from '@/loan-router/types';
 import { getChainById } from '@/lib/chains';
 import { formatTokenAmount, formatStatus, formatDuration } from '@/lib/format';
 

@@ -1,6 +1,6 @@
 import { formatUnits } from 'viem';
 
-import { LoanStatus } from './types';
+import { LoanStatus } from '@/loan-router/types';
 
 export function formatTokenAmount(amount: bigint, decimals: number, symbol: string): string {
   const formatted = formatUnits(amount, decimals);

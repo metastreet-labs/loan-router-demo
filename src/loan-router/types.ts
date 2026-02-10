@@ -76,3 +76,29 @@ export const LoanSchema = z.object({
 export const LoansResponseSchema = z.array(LoanSchema);
 
 export type Loan = z.infer<typeof LoanSchema>;
+
+export function loanToAbiTerms(loan: Loan) {
+  return {
+    expiration: BigInt(loan.expiration),
+    borrower: loan.borrower,
+    currencyToken: loan.erc20.address,
+    collateralToken: loan.nfts.bundle.collection,
+    collateralTokenId: loan.nfts.bundle.tokenId,
+    duration: BigInt(loan.duration),
+    repaymentInterval: BigInt(loan.repaymentInterval),
+    interestRateModel: loan.interestRateModel,
+    gracePeriodRate: BigInt(loan.gracePeriodRate),
+    gracePeriodDuration: BigInt(loan.gracePeriodDuration),
+    feeSpec: {
+      originationFee: BigInt(loan.originationFee),
+      exitFee: BigInt(loan.exitFee),
+    },
+    trancheSpecs: loan.trancheSpecs.map((tranche) => ({
+      lender: tranche.lender,
+      amount: BigInt(tranche.amount),
+      rate: BigInt(tranche.rate),
+    })),
+    collateralWrapperContext: loan.nfts.bundle.context,
+    options: '0x' as const,
+  } as const;
+}
