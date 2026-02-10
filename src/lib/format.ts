@@ -2,11 +2,7 @@ import { formatUnits } from 'viem';
 
 import { LoanStatus } from './types';
 
-export function formatTokenAmount(
-  amount: bigint,
-  decimals: number,
-  symbol: string,
-): string {
+export function formatTokenAmount(amount: bigint, decimals: number, symbol: string): string {
   const formatted = formatUnits(amount, decimals);
   const num = parseFloat(formatted);
   return `${num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${symbol}`;

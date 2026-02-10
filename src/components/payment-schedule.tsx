@@ -2,12 +2,7 @@
 
 import { format, fromUnixTime } from 'date-fns';
 import { useState } from 'react';
-import {
-  useBlock,
-  usePublicClient,
-  useReadContract,
-  useSwitchChain,
-} from 'wagmi';
+import { useBlock, usePublicClient, useReadContract, useSwitchChain } from 'wagmi';
 
 import { calcPaymentSchedule } from '@/lib/calc-payment-schedule';
 import { useWeb3 } from '@/components/web3-provider';
@@ -58,9 +53,7 @@ export function PaymentSchedule({ loan, onBack }: PaymentScheduleProps) {
     ? { principal: quoteData[0], interest: quoteData[1], fee: quoteData[2] }
     : null;
 
-  const quoteTotal = quote
-    ? quote.principal + quote.interest + quote.fee
-    : 0n;
+  const quoteTotal = quote ? quote.principal + quote.interest + quote.fee : 0n;
 
   const { wClient } = useWeb3();
   const publicClient = usePublicClient({ chainId: loan.chain });
@@ -74,9 +67,7 @@ export function PaymentSchedule({ loan, onBack }: PaymentScheduleProps) {
       try {
         await switchChainAsync({ chainId: loan.chain });
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : 'Failed to switch chain',
-        );
+        setError(err instanceof Error ? err.message : 'Failed to switch chain');
       }
       return;
     }
@@ -147,9 +138,7 @@ export function PaymentSchedule({ loan, onBack }: PaymentScheduleProps) {
         </span>
         <span>
           Payments:{' '}
-          <span className="text-zinc-900 dark:text-zinc-100">
-            {schedule.totalIntervals}
-          </span>
+          <span className="text-zinc-900 dark:text-zinc-100">{schedule.totalIntervals}</span>
         </span>
       </div>
 
@@ -158,16 +147,8 @@ export function PaymentSchedule({ loan, onBack }: PaymentScheduleProps) {
         <h3 className="mb-3 text-sm font-semibold">Repay</h3>
         <div className="mb-4 flex gap-6 text-sm text-zinc-500">
           {(blockLoading || quoteLoading) && <span>Loading quote...</span>}
-          {blockError && (
-            <span className="text-red-500">
-              Block error: {blockError.message}
-            </span>
-          )}
-          {quoteError && (
-            <span className="text-red-500">
-              Quote error: {quoteError.message}
-            </span>
-          )}
+          {blockError && <span className="text-red-500">Block error: {blockError.message}</span>}
+          {quoteError && <span className="text-red-500">Quote error: {quoteError.message}</span>}
           {quote && (
             <>
               <span>
@@ -184,16 +165,12 @@ export function PaymentSchedule({ loan, onBack }: PaymentScheduleProps) {
               </span>
               <span>
                 Fee:{' '}
-                <span className="font-mono text-zinc-900 dark:text-zinc-100">
-                  {fmt(quote.fee)}
-                </span>
+                <span className="font-mono text-zinc-900 dark:text-zinc-100">{fmt(quote.fee)}</span>
               </span>
             </>
           )}
         </div>
-        {error && (
-          <p className="mb-3 text-sm text-red-500">{error}</p>
-        )}
+        {error && <p className="mb-3 text-sm text-red-500">{error}</p>}
         <button
           disabled={
             (!wrongChain && (!quote || quoteTotal === 0n)) ||
@@ -204,9 +181,7 @@ export function PaymentSchedule({ loan, onBack }: PaymentScheduleProps) {
           onClick={handleRepay}
           className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
         >
-          {wrongChain
-            ? `Switch to ${getChainById(loan.chain).name}`
-            : buttonLabel[step]}
+          {wrongChain ? `Switch to ${getChainById(loan.chain).name}` : buttonLabel[step]}
         </button>
       </div>
 
@@ -233,17 +208,11 @@ export function PaymentSchedule({ loan, onBack }: PaymentScheduleProps) {
                 return (
                   <tr key={r.interval} className="border-b">
                     <td className="px-4 py-3">{r.interval}</td>
-                    <td className="px-4 py-3">
-                      {format(paymentDate, 'MMM d, yyyy')}
-                    </td>
+                    <td className="px-4 py-3">{format(paymentDate, 'MMM d, yyyy')}</td>
                     <td className="px-4 py-3 font-mono">{fmt(r.principal)}</td>
                     <td className="px-4 py-3 font-mono">{fmt(r.interest)}</td>
-                    <td className="px-4 py-3 font-mono font-medium">
-                      {fmt(r.total)}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-zinc-500">
-                      {fmt(r.remainingBalance)}
-                    </td>
+                    <td className="px-4 py-3 font-mono font-medium">{fmt(r.total)}</td>
+                    <td className="px-4 py-3 font-mono text-zinc-500">{fmt(r.remainingBalance)}</td>
                   </tr>
                 );
               })}

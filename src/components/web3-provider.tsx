@@ -1,12 +1,7 @@
 'use client';
 
 import { createContext, useContext } from 'react';
-import {
-  type Account,
-  type Address,
-  type Chain,
-  type WalletClient,
-} from 'viem';
+import { type Account, type Address, type Chain, type WalletClient } from 'viem';
 import { type Transport, useWalletClient } from 'wagmi';
 
 type Web3ContextType = {
@@ -20,11 +15,7 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
   const { data: wClient } = useWalletClient();
   const walletAddress = wClient?.account.address;
 
-  return (
-    <Web3Context.Provider value={{ wClient, walletAddress }}>
-      {children}
-    </Web3Context.Provider>
-  );
+  return <Web3Context.Provider value={{ wClient, walletAddress }}>{children}</Web3Context.Provider>;
 }
 
 export function useWeb3() {

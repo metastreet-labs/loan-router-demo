@@ -18,16 +18,10 @@ interface LoansTableProps {
   onSelectLoan: (loan: Loan) => void;
 }
 
-export function LoansTable({
-  loans,
-  selectedLoanId,
-  onSelectLoan,
-}: LoansTableProps) {
+export function LoansTable({ loans, selectedLoanId, onSelectLoan }: LoansTableProps) {
   if (loans.length === 0) {
     return (
-      <p className="py-12 text-center text-sm text-zinc-500">
-        No loans found for this wallet.
-      </p>
+      <p className="py-12 text-center text-sm text-zinc-500">No loans found for this wallet.</p>
     );
   }
 
@@ -62,17 +56,11 @@ export function LoansTable({
                 </span>
               </td>
               <td className="px-4 py-3 font-mono">
-                {formatTokenAmount(
-                  loan.principal,
-                  loan.erc20.decimals,
-                  loan.erc20.symbol,
-                )}
+                {formatTokenAmount(loan.principal, loan.erc20.decimals, loan.erc20.symbol)}
               </td>
               <td className="px-4 py-3">{formatDuration(loan.duration)}</td>
               <td className="px-4 py-3">{loan.numberOfPayments}</td>
-              <td className="px-4 py-3">
-                {getChainById(loan.chain).name}
-              </td>
+              <td className="px-4 py-3">{getChainById(loan.chain).name}</td>
             </tr>
           ))}
         </tbody>

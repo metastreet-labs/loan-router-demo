@@ -25,26 +25,13 @@ export default function Home() {
     <main className="mx-auto max-w-5xl px-6 py-8">
       {isLoading && <p className="text-sm text-zinc-500">Loading loans...</p>}
 
-      {error && (
-        <p className="text-sm text-red-500">
-          Failed to fetch loans: {error.message}
-        </p>
-      )}
+      {error && <p className="text-sm text-red-500">Failed to fetch loans: {error.message}</p>}
 
       {loans && !selectedLoan && (
-        <LoansTable
-          loans={loans}
-          selectedLoanId={null}
-          onSelectLoan={setSelectedLoan}
-        />
+        <LoansTable loans={loans} selectedLoanId={null} onSelectLoan={setSelectedLoan} />
       )}
 
-      {selectedLoan && (
-        <PaymentSchedule
-          loan={selectedLoan}
-          onBack={() => setSelectedLoan(null)}
-        />
-      )}
+      {selectedLoan && <PaymentSchedule loan={selectedLoan} onBack={() => setSelectedLoan(null)} />}
     </main>
   );
 }

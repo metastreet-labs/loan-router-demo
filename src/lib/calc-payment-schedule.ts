@@ -36,15 +36,10 @@ export function calcPaymentSchedule(loan: Loan): PaymentSchedule {
     remainingRepaymentIntervals = Number(loanDurationBN / repaymentIntervalBN);
     startTimestamp = getUnixTime(new Date());
   } else {
-    balanceBN =
-      loanState.scaledBalance /
-      10n ** BigInt(FIXED_POINT_DECIMALS - loan.erc20.decimals);
+    balanceBN = loanState.scaledBalance / 10n ** BigInt(FIXED_POINT_DECIMALS - loan.erc20.decimals);
     remainingRepaymentIntervals =
-      Math.floor(
-        (loanState.maturity - loanState.repaymentDeadline) / repaymentInterval,
-      ) + 1;
-    startTimestamp =
-      loanState.maturity - remainingRepaymentIntervals * repaymentInterval;
+      Math.floor((loanState.maturity - loanState.repaymentDeadline) / repaymentInterval) + 1;
+    startTimestamp = loanState.maturity - remainingRepaymentIntervals * repaymentInterval;
   }
 
   if (remainingRepaymentIntervals == 0) {
@@ -58,8 +53,7 @@ export function calcPaymentSchedule(loan: Loan): PaymentSchedule {
     };
   }
 
-  const principalPaymentPerInterval =
-    balanceBN / BigInt(remainingRepaymentIntervals);
+  const principalPaymentPerInterval = balanceBN / BigInt(remainingRepaymentIntervals);
   const principalRemainder = balanceBN % BigInt(remainingRepaymentIntervals);
 
   const repayments: Repayment[] = [];
@@ -69,8 +63,7 @@ export function calcPaymentSchedule(loan: Loan): PaymentSchedule {
 
   for (let i = 0; i < remainingRepaymentIntervals; i++) {
     const interestPayment =
-      (remainingBalance * blendedRate * repaymentIntervalBN) /
-      10n ** BigInt(FIXED_POINT_DECIMALS);
+      (remainingBalance * blendedRate * repaymentIntervalBN) / 10n ** BigInt(FIXED_POINT_DECIMALS);
 
     const isLastInterval = i === remainingRepaymentIntervals - 1;
     const principalPayment = isLastInterval
