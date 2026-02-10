@@ -1,6 +1,7 @@
 'use client';
 
 import { type Loan, LoanStatus } from '@/lib/types';
+import { getChainById } from '@/lib/chains';
 import { formatTokenAmount, formatStatus, formatDuration } from '@/lib/format';
 
 const STATUS_COLORS: Record<LoanStatus, string> = {
@@ -70,7 +71,7 @@ export function LoansTable({
               <td className="px-4 py-3">{formatDuration(loan.duration)}</td>
               <td className="px-4 py-3">{loan.numberOfPayments}</td>
               <td className="px-4 py-3">
-                {loan.chain === 42161 ? 'Arbitrum' : `Chain ${loan.chain}`}
+                {getChainById(loan.chain).name}
               </td>
             </tr>
           ))}

@@ -1,10 +1,24 @@
 'use client';
 
 import { format, fromUnixTime } from 'date-fns';
+import { useState } from 'react';
+import {
+  useAccount,
+  useBlock,
+  usePublicClient,
+  useReadContract,
+  useSwitchChain,
+  useWriteContract,
+} from 'wagmi';
 
-import { type Loan } from '@/lib/types';
 import { calcPaymentSchedule } from '@/lib/calc-payment-schedule';
+import { getChainById } from '@/lib/chains';
 import { formatTokenAmount } from '@/lib/format';
+import { LOAN_ADDRESSES, loanToAbiTerms } from '@/lib/loan-config';
+import { ERC20_ABI, LOAN_ROUTER_ABI } from '@/lib/loan-router-abi';
+import { type Loan } from '@/lib/types';
+
+type RepayStep = 'idle' | 'approving' | 'repaying' | 'done';
 
 interface PaymentScheduleProps {
   loan: Loan;
@@ -15,6 +29,99 @@ export function PaymentSchedule({ loan, onBack }: PaymentScheduleProps) {
   const schedule = calcPaymentSchedule(loan);
   const { decimals, symbol } = loan.erc20;
   const fmt = (v: bigint) => formatTokenAmount(v, decimals, symbol);
+
+  const { loanRouter } = LOAN_ADDRESSES[loan.chain];
+  const loanTerms = loanToAbiTerms(loan);
+
+  const [step, setStep] = useState<RepayStep>('idle');
+  const [error, setError] = useState<string | null>(null);
+
+  const {
+    data: block,
+    isLoading: blockLoading,
+    error: blockError,
+  } = useBlock({ chainId: loan.chain });
+
+  const {
+    data: quoteData,
+    isLoading: quoteLoading,
+    error: quoteError,
+  } = useReadContract({
+    address: loanRouter,
+    abi: LOAN_ROUTER_ABI,
+    functionName: 'quote',
+    args: [loanTerms, (block?.timestamp ?? 0n) + 180n],
+    chainId: loan.chain,
+    query: { enabled: !!block },
+  });
+
+  const quote = quoteData
+    ? { principal: quoteData[0], interest: quoteData[1], fee: quoteData[2] }
+    : null;
+
+  const quoteTotal = quote
+    ? quote.principal + quote.interest + quote.fee
+    : 0n;
+
+  const { chainId } = useAccount();
+  const publicClient = usePublicClient({ chainId: loan.chain });
+  const { switchChainAsync } = useSwitchChain();
+  const { writeContractAsync } = useWriteContract();
+
+  const wrongChain = chainId !== loan.chain;
+
+  async function handleRepay() {
+    if (wrongChain) {
+      try {
+        await switchChainAsync({ chainId: loan.chain });
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : 'Failed to switch chain',
+        );
+      }
+      return;
+    }
+
+    if (!quote) return;
+
+    setError(null);
+
+    try {
+      // Step 1: Approve loan router to spend the repay amount
+      setStep('approving');
+      const approveHash = await writeContractAsync({
+        address: loan.erc20.address,
+        abi: ERC20_ABI,
+        functionName: 'approve',
+        args: [loanRouter, quoteTotal],
+        chainId: loan.chain,
+      });
+      await publicClient!.waitForTransactionReceipt({ hash: approveHash });
+
+      // Step 2: Call repay on loan router
+      setStep('repaying');
+      const repayHash = await writeContractAsync({
+        address: loanRouter,
+        abi: LOAN_ROUTER_ABI,
+        functionName: 'repay',
+        args: [loanTerms, quoteTotal],
+        chainId: loan.chain,
+      });
+      await publicClient!.waitForTransactionReceipt({ hash: repayHash });
+
+      setStep('done');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Transaction failed');
+      setStep('idle');
+    }
+  }
+
+  const buttonLabel: Record<RepayStep, string> = {
+    idle: 'Repay',
+    approving: 'Approving...',
+    repaying: 'Repaying...',
+    done: 'Repaid',
+  };
 
   return (
     <div>
@@ -45,6 +152,63 @@ export function PaymentSchedule({ loan, onBack }: PaymentScheduleProps) {
             {schedule.totalIntervals}
           </span>
         </span>
+      </div>
+
+      {/* Repay section */}
+      <div className="mb-8 rounded-lg border p-4">
+        <h3 className="mb-3 text-sm font-semibold">Repay</h3>
+        <div className="mb-4 flex gap-6 text-sm text-zinc-500">
+          {(blockLoading || quoteLoading) && <span>Loading quote...</span>}
+          {blockError && (
+            <span className="text-red-500">
+              Block error: {blockError.message}
+            </span>
+          )}
+          {quoteError && (
+            <span className="text-red-500">
+              Quote error: {quoteError.message}
+            </span>
+          )}
+          {quote && (
+            <>
+              <span>
+                Principal:{' '}
+                <span className="font-mono text-zinc-900 dark:text-zinc-100">
+                  {fmt(quote.principal)}
+                </span>
+              </span>
+              <span>
+                Interest:{' '}
+                <span className="font-mono text-zinc-900 dark:text-zinc-100">
+                  {fmt(quote.interest)}
+                </span>
+              </span>
+              <span>
+                Fee:{' '}
+                <span className="font-mono text-zinc-900 dark:text-zinc-100">
+                  {fmt(quote.fee)}
+                </span>
+              </span>
+            </>
+          )}
+        </div>
+        {error && (
+          <p className="mb-3 text-sm text-red-500">{error}</p>
+        )}
+        <button
+          disabled={
+            (!wrongChain && (!quote || quoteTotal === 0n)) ||
+            step === 'approving' ||
+            step === 'repaying' ||
+            step === 'done'
+          }
+          onClick={handleRepay}
+          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+        >
+          {wrongChain
+            ? `Switch to ${getChainById(loan.chain).name}`
+            : buttonLabel[step]}
+        </button>
       </div>
 
       {schedule.repayments.length === 0 ? (
