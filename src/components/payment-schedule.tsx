@@ -3,15 +3,14 @@
 import { format, fromUnixTime } from 'date-fns';
 import { useState } from 'react';
 import {
-  useAccount,
   useBlock,
   usePublicClient,
   useReadContract,
   useSwitchChain,
-  useWriteContract,
 } from 'wagmi';
 
 import { calcPaymentSchedule } from '@/lib/calc-payment-schedule';
+import { useWeb3 } from '@/components/web3-provider';
 import { getChainById } from '@/lib/chains';
 import { formatTokenAmount } from '@/lib/format';
 import { LOAN_ADDRESSES, loanToAbiTerms } from '@/lib/loan-config';
@@ -63,10 +62,10 @@ export function PaymentSchedule({ loan, onBack }: PaymentScheduleProps) {
     ? quote.principal + quote.interest + quote.fee
     : 0n;
 
-  const { chainId } = useAccount();
+  const { wClient } = useWeb3();
   const publicClient = usePublicClient({ chainId: loan.chain });
   const { switchChainAsync } = useSwitchChain();
-  const { writeContractAsync } = useWriteContract();
+  const chainId = wClient?.chain.id;
 
   const wrongChain = chainId !== loan.chain;
 
@@ -82,30 +81,30 @@ export function PaymentSchedule({ loan, onBack }: PaymentScheduleProps) {
       return;
     }
 
-    if (!quote) return;
+    if (!quote || !wClient) return;
 
     setError(null);
 
     try {
       // Step 1: Approve loan router to spend the repay amount
       setStep('approving');
-      const approveHash = await writeContractAsync({
+      const approveHash = await wClient.writeContract({
         address: loan.erc20.address,
         abi: ERC20_ABI,
         functionName: 'approve',
         args: [loanRouter, quoteTotal],
-        chainId: loan.chain,
+        chain: getChainById(loan.chain),
       });
       await publicClient!.waitForTransactionReceipt({ hash: approveHash });
 
       // Step 2: Call repay on loan router
       setStep('repaying');
-      const repayHash = await writeContractAsync({
+      const repayHash = await wClient.writeContract({
         address: loanRouter,
         abi: LOAN_ROUTER_ABI,
         functionName: 'repay',
         args: [loanTerms, quoteTotal],
-        chainId: loan.chain,
+        chain: getChainById(loan.chain),
       });
       await publicClient!.waitForTransactionReceipt({ hash: repayHash });
 
