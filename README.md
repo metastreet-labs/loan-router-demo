@@ -1,6 +1,6 @@
 # Loan Router Demo
 
-A Next.js app demonstrating how to interact with the [Loan Router](https://www.gpuloans.com) smart contract — quoting repayments, executing on-chain repays, and computing amortizing payment schedules.
+A Next.js app demonstrating how to interact with the [Loan Router](https://borrow.usd.ai) smart contract — quoting repayments, executing on-chain repays, and computing amortizing payment schedules.
 
 ## Getting Started
 
@@ -49,7 +49,7 @@ src/
 
 ## What the Demo Covers
 
-- **Fetch Loans** — Retrieves a wallet's active loans from the [GPU Loans API](https://www.gpuloans.com/api/loans) via a server action (`src/app/actions/loans.ts`).
+- **Fetch Loans** — Retrieves a wallet's active loans from the [GPU Loans API](https://borrow.usd.ai/api/loans) via a server action (`src/app/actions/loans.ts`).
 - **Quote** — Reads the Loan Router `quote` function to preview the principal, interest, and fee for the next repayment.
 - **Repay** — Approves the ERC-20 spend and calls `repay` on the Loan Router in a two-step transaction flow.
 - **Payment Schedule** — Computes a full amortizing schedule from on-chain loan parameters (works for both un-initialized and active loans).
